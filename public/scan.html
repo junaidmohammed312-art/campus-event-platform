@@ -1,2 +1,51 @@
 <!DOCTYPE html>
-<html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Scanner</title><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet"><style>*{font-family:'Outfit',sans-serif;box-sizing:border-box} body{margin:0;min-height:100vh;background:linear-gradient(135deg,#0f172a,#1e293b);display:flex;align-items:center;justify-content:center;padding:20px} .box{background:white;border-radius:24px;padding:35px;width:100%;max-width:450px;box-shadow:0 25px 60px rgba(0,0,0,0.4);text-align:center} .scanner-icon{width:80px;height:80px;background:linear-gradient(135deg,#10b981,#06b6d4);border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:40px;margin:0 auto 20px} h2{color:#0f172a;font-size:26px} input{width:100%;padding:15px;margin:20px 0;border:2px solid #e2e8f0;border-radius:14px;font-size:16px;text-align:center;letter-spacing:1px} button{width:100%;padding:14px;background:linear-gradient(90deg,#10b981,#06b6d4);color:white;border:0;border-radius:14px;font-weight:700;font-size:16px;cursor:pointer} #res{margin-top:20px;padding:15px;border-radius:12px;font-weight:600}</style></head><body><div class="box"><div class="scanner-icon">📱</div><h2>Entry Gate Scanner</h2><p style="color:#64748b">Scan QR to mark attendance</p><input id="qr" placeholder="EVT1-CSE21A001-..."><button onclick="scan()">✅ Verify & Mark Present</button><div id="res"></div><br><a href="/" style="color:#6366f1;text-decoration:none">← Back to Events</a></div><script>async function scan(){let q=document.getElementById('qr').value.trim(); if(!q) return alert('Enter QR'); let r=await fetch('/api/scan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({qr_code:q})}); let d=await r.json(); let el=document.getElementById('res'); if(d.success){el.style.background='#dcfce7';el.style.color='#166534';el.innerHTML=`✅ PRESENT<br><b>${d.student}</b> (${d.rollno})<br>${d.event}<br><br><a href="/certificate.html?qr=${q}" style="background:#0f172a;color:white;padding:8px 16px;border-radius:8px;text-decoration:none">🎓 Get Certificate</a>`}else{el.style.background='#fee2e2';el.style.color='#991b1b';el.innerHTML=`❌ ${d.msg}`}}</script></body></html>
+<html>
+<head>
+<title>QR Scanner</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{font-family:Arial,sans-serif;background:#f2f2f2;margin:0;color:#222}
+header{background:#1f4e79;color:#fff;text-align:center;padding:20px}
+header h1{margin:0;font-size:26px}
+nav{background:#163a5c;text-align:center;padding:10px}
+nav a{color:#fff;text-decoration:none;margin:0 15px}
+.box{max-width:500px;background:#fff;border:1px solid #ccc;margin:30px auto;padding:20px;border-radius:5px}
+input{width:100%;padding:10px;margin:10px 0;border:1px solid #bbb;border-radius:4px;box-sizing:border-box}
+button{background:#1f4e79;color:#fff;border:0;padding:10px 16px;border-radius:4px;cursor:pointer}
+button:hover{background:#163a5c}
+#result{margin-top:15px}
+</style>
+</head>
+<body>
+<header><h1>Entry Gate Scanner</h1></header>
+<nav><a href="index.html">Home</a><a href="scan.html">Scanner</a><a href="admin.html">Admin</a></nav>
+
+<div class="box">
+<h3>Mark Attendance</h3>
+<p>Paste or type the student QR code:</p>
+<input id="qr" placeholder="Example: EVT1-CSE001-123456">
+<button onclick="scan()">Mark Attendance</button>
+<div id="result"></div>
+</div>
+
+<script>
+async function scan(){
+  const res = await fetch('/api/scan', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ qr_code: document.getElementById('qr').value })
+  });
+  const d = await res.json();
+  const result = document.getElementById('result');
+
+  if (d.success) {
+    result.innerHTML = `<p style="color:green"><b>PRESENT</b></p>
+    <p>${d.student.student_name} (${d.student.rollno})<br>${d.student.event_name}</p>
+    <a href="certificate.html?qr=${d.student.qr_code}">Get Certificate</a>`;
+  } else {
+    result.innerHTML = `<p style="color:red"><b>${d.message}</b></p>`;
+  }
+}
+</script>
+</body>
+</html>

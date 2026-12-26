@@ -1,2 +1,53 @@
 <!DOCTYPE html>
-<html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin</title><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet"><style>*{font-family:'Outfit',sans-serif;box-sizing:border-box} body{margin:0;background:#0f172a;color:white;padding:20px} h2{font-size:28px} table{width:100%;background:white;color:#0f172a;border-radius:16px;overflow:hidden;border-collapse:collapse;margin-top:20px} th{ background:#1e293b;color:white;padding:14px;text-align:left} td{padding:12px;border-bottom:1px solid #e2e8f0;font-size:14px} code{background:#0f172a;color:#a5b4fc;padding:3px 8px;border-radius:6px;font-size:11px} .present{background:#dcfce7;color:#166534;padding:4px 10px;border-radius:20px;font-weight:700;font-size:12px} .absent{background:#fee2e2;color:#991b1b;padding:4px 10px;border-radius:20px;font-weight:700;font-size:12px}</style></head><body><h2>📊 Admin Dashboard - Live Registrations</h2><p style="opacity:0.6">Each event generates different QR code for same student - Real implementation</p><a href="/" style="color:#93c5fd">← Home</a> | <button onclick="load()" style="background:#6366f1;color:white;border:0;padding:6px 14px;border-radius:8px;cursor:pointer">Refresh</button><table id="tbl"></table><script>async function load(){let r=await fetch('/api/admin/registrations'); let rows=await r.json(); document.getElementById('tbl').innerHTML='<tr><th>Unique QR (Per Event)</th><th>Student</th><th>Roll No</th><th>Event</th><th>Status</th></tr>'+rows.map(x=>`<tr><td><code>${x.qr_code}</code></td><td><b>${x.student_name}</b><br><small>${x.email}</small></td><td>${x.rollno}</td><td>${x.event_name}</td><td><span class="${x.attendance?'present':'absent'}">${x.attendance?'✅ Present':'❌ Absent'}</span></td></tr>`).join(''); if(rows.length==0) document.getElementById('tbl').innerHTML+='<tr><td colspan=5 style="text-align:center;padding:30px;opacity:0.5">No registrations yet. Go to Home and register!</td></tr>'} load(); setInterval(load,3000);</script></body></html>
+<html>
+<head>
+<title>Admin Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{font-family:Arial,sans-serif;background:#f2f2f2;margin:0;color:#222}
+header{background:#1f4e79;color:#fff;text-align:center;padding:20px}
+header h1{margin:0;font-size:26px}
+nav{background:#163a5c;text-align:center;padding:10px}
+nav a{color:#fff;text-decoration:none;margin:0 15px}
+.container{max-width:1000px;margin:25px auto;padding:0 15px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:#fff}
+th,td{border:1px solid #ccc;padding:10px;text-align:left}
+th{background:#1f4e79;color:#fff}
+</style>
+</head>
+<body>
+<header><h1>Admin Dashboard</h1></header>
+<nav><a href="index.html">Home</a><a href="scan.html">Scanner</a><a href="admin.html">Admin</a></nav>
+
+<div class="container">
+<h2>Student Registrations</h2>
+<table>
+<thead>
+<tr><th>QR Code</th><th>Student</th><th>Roll No</th><th>Department</th><th>Event</th><th>Status</th></tr>
+</thead>
+<tbody id="rows"></tbody>
+</table>
+</div>
+
+<script>
+function load(){
+  fetch('/api/admin/registrations')
+    .then(r => r.json())
+    .then(data => {
+      document.getElementById('rows').innerHTML = data.length
+        ? data.map(r => `<tr>
+            <td>${r.qr_code}</td>
+            <td>${r.student_name}</td>
+            <td>${r.rollno}</td>
+            <td>${r.dept}</td>
+            <td>${r.event_name}</td>
+            <td>${r.attendance ? 'Present' : 'Absent'}</td>
+          </tr>`).join('')
+        : '<tr><td colspan="6">No registrations yet</td></tr>';
+    });
+}
+load();
+setInterval(load, 3000);
+</script>
+</body>
+</html>

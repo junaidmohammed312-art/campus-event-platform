@@ -1,2 +1,52 @@
 <!DOCTYPE html>
-<html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Certificate</title><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700&family=Great+Vibes&display=swap" rel="stylesheet"><style>body{margin:0;background:#f1f5f9;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px} .cert{width:100%;max-width:800px;background:white;border:12px solid #0f172a;border-radius:4px;padding:50px 40px;text-align:center;position:relative;box-shadow:0 20px 60px rgba(0,0,0,0.2)} .cert::before{content:'';position:absolute;top:10px;left:10px;right:10px;bottom:10px;border:2px solid #eab308;pointer-events:none} .gold{color:#eab308;font-size:14px;letter-spacing:4px;font-weight:700} h1{font-family:'Great Vibes',cursive;font-size:56px;margin:10px 0;color:#0f172a} .name{font-size:32px;font-weight:800;color:#6366f1;margin:15px 0;border-bottom:2px dashed #e2e8f0;display:inline-block;padding-bottom:5px} .btn{margin-top:25px;padding:12px 25px;background:#0f172a;color:white;border:0;border-radius:10px;font-weight:600;cursor:pointer}</style></head><body><div class="cert" id="cert">Loading certificate...</div><script>async function load(){let qr=new URLSearchParams(location.search).get('qr'); if(!qr){document.getElementById('cert').innerHTML='❌ No QR Provided';return} let r=await fetch('/api/certificate/'+qr); let d=await r.json(); if(d.error){document.getElementById('cert').innerHTML=`<h2 style="color:red">❌ ${d.error}</h2><p>${d.error.includes('Attendance')?'Please visit Scanner at entry gate first!':''}</p><a href="/scan.html">Go to Scanner</a>`; return} document.getElementById('cert').innerHTML=`<div class="gold">CAMPUS HUB 2026 • OFFICIAL CERTIFICATE</div><h1>Certificate</h1><div class="gold">OF PARTICIPATION</div><p style="margin-top:30px;color:#64748b">This is to proudly certify that</p><div class="name">${d.student_name}</div><p style="color:#475569">Roll No: <b>${d.rollno}</b> • Email: ${d.email}<br><br>has successfully participated and marked attendance in</p><h2 style="color:#0f172a;margin:15px 0">${d.event_name}</h2><p style="color:#64748b">on ${d.date} • QR: ${d.qr_code}<br>Verified by Campus Event Platform</p><div style="margin-top:30px;display:flex;justify-content:space-between"><div style="text-align:left"><div style="width:120px;border-top:2px solid #0f172a;margin-top:40px"></div><small>Event Coordinator</small></div><div style="text-align:right"><div style="width:120px;border-top:2px solid #0f172a;margin-top:40px"></div><small>Principal</small></div></div><button class="btn" onclick="window.print()">🖨️ Print Certificate</button> <a href="/" style="text-decoration:none"><button class="btn" style="background:#6366f1">🏠 Home</button></a>`} load();</script></body></html>
+<html>
+<head>
+<title>Certificate</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{font-family:Arial,sans-serif;background:#f2f2f2;margin:0;color:#222;text-align:center;padding:25px}
+.cert{max-width:700px;margin:20px auto;background:#fff;border:3px solid #1f4e79;padding:40px 25px}
+.cert h1{color:#1f4e79;margin-top:0}
+.cert h2{font-size:28px;margin:15px 0}
+button{background:#1f4e79;color:#fff;border:0;padding:10px 18px;border-radius:4px;cursor:pointer}
+button:hover{background:#163a5c}
+#msg{color:red;font-weight:bold}
+@media print{button,a{display:none}body{background:#fff}}
+</style>
+</head>
+<body>
+
+<div class="cert">
+<h1>Certificate of Participation</h1>
+<p>This is to certify that</p>
+<h2 id="name"></h2>
+<p id="details"></p>
+<p id="msg"></p>
+</div>
+
+<button onclick="window.print()">Print / Save as PDF</button>
+<p><a href="index.html">Back to Home</a></p>
+
+<script>
+const qr = new URLSearchParams(location.search).get('qr');
+
+fetch('/api/certificate/' + qr)
+  .then(r => r.json())
+  .then(d => {
+    if (d.error) {
+      document.getElementById('msg').innerText = d.error;
+      return;
+    }
+    if (!d.attendance) {
+      document.getElementById('msg').innerText = 'Attendance not marked. Please scan your QR at the entry gate first.';
+      return;
+    }
+    document.getElementById('name').innerText = d.student_name;
+    document.getElementById('details').innerHTML =
+      `Roll No: ${d.rollno} | Department: ${d.dept}<br><br>
+       has participated in <b>${d.event_name}</b><br>
+       Date: ${d.event_date}`;
+  });
+</script>
+</body>
+</html>
